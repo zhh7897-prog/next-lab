@@ -1,0 +1,36 @@
+# Hybrid Enterprise AI Gateway Configuration (LiteLLM + NextRouter Upstream)
+# Set NEXTROUTER_BASE_URL and NEXTROUTER_API_KEY in your environment before launching LiteLLM.
+
+model_list:
+  - model_name: prod-reasoning
+    litellm_params:
+      model: openai/claude-sonnet-4-5
+      api_base: os.environ/NEXTROUTER_BASE_URL
+      api_key: os.environ/NEXTROUTER_API_KEY
+      timeout: 30
+  - model_name: prod-reasoning
+    litellm_params:
+      model: openai/gpt-5
+      api_base: os.environ/NEXTROUTER_BASE_URL
+      api_key: os.environ/NEXTROUTER_API_KEY
+      timeout: 30
+  - model_name: prod-long-context
+    litellm_params:
+      model: openai/gemini-2.5-pro
+      api_base: os.environ/NEXTROUTER_BASE_URL
+      api_key: os.environ/NEXTROUTER_API_KEY
+      timeout: 45
+  - model_name: prod-batch-cn
+    litellm_params:
+      model: openai/deepseek-chat
+      api_base: os.environ/NEXTROUTER_BASE_URL
+      api_key: os.environ/NEXTROUTER_API_KEY
+      timeout: 30
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 2
+  allowed_fails: 3
+  cooldown_time: 30
+  fallbacks:
+    - {"prod-reasoning": ["prod-long-context", "prod-batch-cn"]}
